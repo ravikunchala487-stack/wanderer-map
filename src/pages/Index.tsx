@@ -1,19 +1,30 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useMemo, useState } from "react";
+import { MapPin, Compass, Search, Plus, ChevronDown, ArrowUpRight, Heart, SlidersHorizontal, Camera, Globe2, X, CalendarDays, Sparkles } from "lucide-react";
+import "../App.css";
 
-import { MadeWithDyad } from "@/components/made-with-dyad";
-
-const Index = () => {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">
-          Start building your amazing project here!
-        </p>
-      </div>
-      <MadeWithDyad />
-    </div>
-  );
+type Trip = { id:number; place:string; country:string; year:number; date:string; category:string; image:string; note:string; position:[number,number]; photos:number };
+const trips:Trip[] = [
+ {id:1,place:"Positano",country:"Italy",year:2024,date:"June 12 — 18",category:"Friends",image:"https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=1000&q=85",note:"Salt in my hair, limoncello at sunset, and the kind of blue that doesn't feel real. We took the long way down every staircase.",position:[62,40],photos:28},
+ {id:2,place:"Kyoto",country:"Japan",year:2024,date:"April 03 — 10",category:"Solo",image:"https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=85",note:"A quiet morning beneath the torii gates. Kyoto asked me to slow down, and for once, I listened.",position:[78,37],photos:42},
+ {id:3,place:"Zermatt",country:"Switzerland",year:2023,date:"September 08 — 14",category:"Adventure",image:"https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1000&q=85",note:"Woke up before dawn to watch the Matterhorn turn pink. Worth every early alarm and every uphill step.",position:[51,36],photos:19},
+ {id:4,place:"Serengeti",country:"Tanzania",year:2023,date:"July 21 — 29",category:"Adventure",image:"https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1000&q=85",note:"The sky filled with balloons at sunrise. There are moments that make you feel wonderfully, impossibly small.",position:[56,57],photos:36},
+ {id:5,place:"Marrakech",country:"Morocco",year:2022,date:"October 02 — 08",category:"Family",image:"https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1000&q=85",note:"Getting lost in the medina was the whole point. Mint tea, warm bread, and a thousand shades of terracotta.",position:[46,44],photos:24},
+];
+const categories=["All trips","Solo","Friends","Family","Adventure"];
+const Index=()=>{
+ const [year,setYear]=useState("All years"); const [category,setCategory]=useState("All trips"); const [selected,setSelected]=useState(1); const [query,setQuery]=useState(""); const [saved,setSaved]=useState(false);
+ const visible=useMemo(()=>trips.filter(t=>(year==="All years"||String(t.year)===year)&&(category==="All trips"||t.category===category)&&`${t.place} ${t.country}`.toLowerCase().includes(query.toLowerCase())),[year,category,query]);
+ const active=trips.find(t=>t.id===selected)!;
+ return <main className="wander-app">
+  <header className="topbar"><a className="brand" href="#top"><span className="brand-mark"><Compass size={25}/><MapPin size={13} className="mark-pin"/></span><span>Wander<span className="brand-light">Map</span><small>YOUR WORLD, REMEMBERED</small></span></a><nav><a className="nav-active" href="#map">My map</a><a href="#timeline">Timeline</a><a href="#journal">Journal</a></nav><div className="top-actions"><button className="add-trip"><Plus size={17}/> <span>Add a trip</span></button><div className="avatar">M</div></div></header>
+  <section className="welcome" id="top"><div><div className="eyebrow"><Sparkles size={13}/> YOUR PERSONAL TRAVEL ATLAS</div><h1>Everywhere you've been.<br/><em>Everything you felt.</em></h1><p>A little map of a life well-travelled.</p></div><div className="stats"><div><strong>12</strong><span>COUNTRIES</span></div><i/><div><strong>28</strong><span>TRIPS</span></div><i/><div><strong>149</strong><span>MEMORIES</span></div></div></section>
+  <section className="map-section" id="map"><div className="section-heading"><div><span className="eyebrow">THE BIG PICTURE</span><h2>Your world, in moments <span>✳</span></h2></div><div className="map-tools"><label className="searchbox"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a place..."/></label><label className="select-wrap"><CalendarDays size={15}/><select value={year} onChange={e=>setYear(e.target.value)}><option>All years</option><option>2024</option><option>2023</option><option>2022</option></select><ChevronDown size={14}/></label></div></div>
+ <div className="map-layout"><div className="map-canvas"><div className="map-texture"/><svg className="route-lines" viewBox="0 0 1000 560" preserveAspectRatio="none"><path d="M620 220 Q680 180 790 210 Q760 260 510 205 Q560 320 560 370 Q470 330 460 270"/><path d="M460 270 Q505 300 560 370"/></svg><span className="continent na">NORTH AMERICA</span><span className="continent sa">SOUTH AMERICA</span><span className="continent eu">EUROPE</span><span className="continent af">AFRICA</span><span className="continent as">ASIA</span><span className="continent au">OCEANIA</span>
+ {visible.map((trip,i)=><button key={trip.id} className={`map-pin ${selected===trip.id?"pin-active":""}`} style={{left:`${trip.position[0]}%`,top:`${trip.position[1]}%`,animationDelay:`${i*90}ms`}} onClick={()=>setSelected(trip.id)} aria-label={`View ${trip.place}`}><span className="pin-dot"><MapPin size={selected===trip.id?19:16} fill="currentColor"/></span>{selected===trip.id&&<span className="pin-label">{trip.place}, {trip.country}</span>}</button>)}
+ <div className="map-legend"><span><i/> VISITED <b>{visible.length}</b></span><span>✧&nbsp; Memory trail</span></div><button className="map-expand" aria-label="Map settings"><SlidersHorizontal size={16}/></button></div>
+ <aside className="featured-trip"><div className="featured-photo" style={{backgroundImage:`url(${active.image})`}}><span className="photo-count"><Camera size={13}/>{active.photos} photos</span><button className={`heart ${saved?"is-saved":""}`} onClick={()=>setSaved(!saved)} aria-label="Save trip"><Heart size={17} fill={saved?"currentColor":"none"}/></button><div className="photo-pagination"><b>01</b><i/><span>04</span></div></div><div className="featured-info"><div className="trip-kicker"><span className={`category-dot ${active.category.toLowerCase()}`}/>{active.category.toUpperCase()} TRIP <span>·</span> {active.year}</div><h3>{active.place}<small>, {active.country}</small></h3><div className="trip-date"><CalendarDays size={14}/>{active.date}, {active.year}</div><p>“{active.note}”</p><button className="story-link" onClick={()=>document.getElementById("timeline")?.scrollIntoView({behavior:"smooth"})}>Explore this memory <ArrowUpRight size={15}/></button></div></aside></div></section>
+ <section className="timeline-section" id="timeline"><div className="timeline-top"><div><span className="eyebrow">A LIFE IN LITTLE GETAWAYS</span><h2>The journey so far <span>↗</span></h2></div><div className="category-filters">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?"filter-active":""}>{c}</button>)}</div></div><div className="year-label"><span>2024</span><i/><small>3 memories</small></div><div className="trip-row">{visible.filter(t=>t.year===2024).map(t=><button className={`memory-card ${selected===t.id?"memory-selected":""}`} key={t.id} onClick={()=>setSelected(t.id)}><div className="memory-image" style={{backgroundImage:`url(${t.image})`}}><span>{t.category}</span><div className="card-arrow"><ArrowUpRight size={16}/></div></div><div className="memory-copy"><div className="memory-location">{t.country.toUpperCase()} <span>·</span> {t.date.toUpperCase()}</div><h3>{t.place}</h3><p>{t.note}</p><div className="memory-footer"><span><Camera size={13}/>{t.photos} photos</span><span>♡&nbsp; 18</span></div></div></button>)}</div><div className="year-label older-year"><span>2023</span><i/><small>2 memories</small></div><div className="trip-row">{visible.filter(t=>t.year===2023).map(t=><button className={`memory-card ${selected===t.id?"memory-selected":""}`} key={t.id} onClick={()=>setSelected(t.id)}><div className="memory-image" style={{backgroundImage:`url(${t.image})`}}><span>{t.category}</span><div className="card-arrow"><ArrowUpRight size={16}/></div></div><div className="memory-copy"><div className="memory-location">{t.country.toUpperCase()} <span>·</span> {t.date.toUpperCase()}</div><h3>{t.place}</h3><p>{t.note}</p><div className="memory-footer"><span><Camera size={13}/>{t.photos} photos</span><span>♡&nbsp; 18</span></div></div></button>)}</div></section>
+ <footer id="journal"><div className="footer-mark"><Compass size={20}/> WanderMap</div><p>Made of miles, moments & memories.</p><span>© 2024 WANDERMAP</span></footer>
+ </main>
 };
-
 export default Index;
